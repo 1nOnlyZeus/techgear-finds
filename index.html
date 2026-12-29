@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TechGear Finds</title>
+  <meta name="description" content="A short list of useful tech gear.">
+  <style>
+    :root { --bg:#0f1115; --card:#181b22; --line:#2a2f3a; --text:#eef0f4; --muted:#9aa3b2; --accent:#5eead4; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+    header { padding: 64px 0 32px; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.15; }
+    h1 span { color: var(--accent); }
+    header p, footer, .card p, .empty { color: var(--muted); }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    nav button { background: none; border: 1px solid var(--line); color: var(--text); border-radius: 999px; padding: 6px 16px; font: inherit; cursor: pointer; }
+    nav button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #06201c; }
+    main { min-height: 40vh; }
+    .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+    .card small { color: var(--accent); text-transform: uppercase; letter-spacing: .08em; }
+    .card a { margin-top: auto; color: var(--accent); font-weight: 600; text-decoration: none; }
+    .empty { border: 1px dashed var(--line); border-radius: 12px; padding: 48px 20px; text-align: center; }
+    footer { border-top: 1px solid var(--line); margin-top: 48px; padding: 24px 0 40px; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>TechGear <span>Finds</span></h1>
+      <p>A short list of useful tech gear.</p>
+    </header>
+
+    <nav id="filters" aria-label="Categories"></nav>
+    <main id="products"></main>
+
+    <footer>
+      <p>Some links may be affiliate links, which can earn a commission at no extra cost to you.</p>
+      <p>&copy; <span id="year"></span> TechGear Finds</p>
+    </footer>
+  </div>
+
+  <script>
+    // Add your products here. Example:
+    // { name: "Product name", category: "Audio", note: "Why it is worth a look.", url: "https://..." },
+    const products = [
+    ];
+
+    const categories = ["All", "Audio", "Desk setup", "Phone", "Gaming"];
+    const filters = document.getElementById("filters");
+    const list = document.getElementById("products");
+
+    function el(tag, text, className) {
+      const node = document.createElement(tag);
+      if (text) node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    }
+
+    function show(category) {
+      for (const b of filters.children) b.setAttribute("aria-pressed", b.textContent === category);
+      const items = products.filter(p => category === "All" || p.category === category);
+      if (!items.length) {
+        list.replaceChildren(el("p", "Picks are coming soon.", "empty"));
+        return;
+      }
+      const grid = el("div", "", "grid");
+      for (const p of items) {
+        const card = el("article", "", "card");
+        const link = el("a", "View product →");
+        link.href = p.url;
+        link.target = "_blank";
+        link.rel = "noopener sponsored";
+        card.append(el("small", p.category), el("h2", p.name), el("p", p.note), link);
+        grid.append(card);
+      }
+      list.replaceChildren(grid);
+    }
+
+    for (const c of categories) {
+      const button = el("button", c);
+      button.type = "button";
+      button.onclick = () => show(c);
+      filters.append(button);
+    }
+    document.getElementById("year").textContent = new Date().getFullYear();
+    show("All");
+  </script>
+</body>
+</html>
